@@ -18,19 +18,23 @@ table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 th{font-weight:600;color:var(--muted);font-size:.78rem;position:sticky;top:0;background:var(--surface)}
 td.nm{font-weight:600}
-.cells{display:grid;grid-template-columns:repeat(24,14px);gap:2px}
+.cells{display:grid;grid-auto-flow:column;grid-auto-columns:14px;gap:2px}
 .cells i{width:14px;height:14px;border-radius:2px;background:var(--line);font-style:normal;font-size:8px;line-height:14px;text-align:center;color:var(--muted)}
 .cells i.d{background:var(--ok);color:var(--surface)}
 .pct{font-weight:600;color:var(--bronze)}
 .legend{font-size:.8rem;color:var(--muted);margin-top:8px}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.pick button{font:inherit;font-size:.88rem;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.pick button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 </style></head><body><div class="wrap">
 <h1>회원별 진도</h1>
-<p class="sub">〈일리아스〉 · 로그인한 회원의 기록만 보입니다. 관리자만 볼 수 있습니다.</p>
+<p class="sub">로그인한 회원의 기록만 보입니다. 관리자만 볼 수 있습니다.</p>
+<div class="pick" id="pick" hidden></div>
 <div id="msg" class="msg">불러오는 중…</div>
 <div id="board" hidden>
   <div class="summary" id="sum"></div>
-  <div class="tw"><table><thead><tr><th>이름</th><th>읽은 권 (1–24)</th><th>읽은 권</th><th>권별 문제</th><th>빈칸</th><th>퀴즈</th><th>여섯 질문</th><th>읽는 방식</th><th>마지막 기록</th></tr></thead><tbody id="rows"></tbody></table></div>
-  <p class="legend">초록 칸이 '읽었음'으로 체크한 권입니다. 권별 문제는 푼 문항 수, 빈칸은 채점한 권 수, 퀴즈는 9문항 중 푼 수입니다.</p>
+  <div class="tw"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+  <p class="legend" id="legend"></p>
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -43,24 +47,43 @@ td.nm{font-weight:600}
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const n=o=>o&&typeof o==='object'?Object.keys(o).length:0;
   const fmt=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
-  async function load(session){
+  /* 작품 목록은 ../data/site.json, 작품별 문항 수와 키 앞머리는 각 작품 JSON에서 읽는다. */
+  let works=[],cur=null,session=null;const gcache={};
+  const guideOf=async w=>gcache[w.id]||(gcache[w.id]=await fetch('../'+w.data,{cache:'no-cache'}).then(r=>r.json()));
+  async function start(){
+    const site=await fetch('../data/site.json',{cache:'no-cache'}).then(r=>r.json());
+    works=(site.works||[]).filter(w=>w.data);cur=works.find(w=>w.id===site.current)||works[0];
+    const pk=document.getElementById('pick');
+    pk.innerHTML=works.map(w=>`<button type="button" data-w="${w.id}">${w.title}</button>`).join('');pk.hidden=works.length<2;
+    pk.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{cur=works.find(w=>w.id===b.dataset.w);load(session);}));
+  }
+  const ready=start();
+  async function load(s){
+    session=s;await ready;
+    document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===cur.id));
     if(!session){msg.hidden=false;document.getElementById('board').hidden=true;msg.textContent='위의 카카오 로그인으로 들어와 주세요.';return;}
     const {data:me}=await sb.from('lectio_profiles').select('is_admin').eq('user_id',session.user.id).maybeSingle();
     if(!me||!me.is_admin){msg.hidden=false;msg.textContent='관리자 권한이 없는 계정입니다.';return;}
+    const G=await guideOf(cur),P=G.prefix,U=G.unit||'권',B=G.books||[];
+    const bqT=B.reduce((a,b)=>a+(b.qs||[]).length,0),clT=B.filter(b=>b.cloze).length,qT=(G.quiz||[]).length,lT=(G.lenses||[]).length;
+    const plans={};(G.plans||[]).forEach(p=>plans[p.id]=p.name);
+    document.getElementById('head').innerHTML=`<tr><th>이름</th><th>읽은 ${U} (${B.length?B[0].n+'–'+B[B.length-1].n:''})</th><th>읽은 ${U}</th><th>${U}별 문제</th><th>빈칸</th><th>퀴즈</th><th>질문</th><th>읽는 방식</th><th>마지막 기록</th></tr>`;
+    document.getElementById('legend').textContent=`${G.title} · 초록 칸이 '읽었음'으로 체크한 ${U}입니다. ${U}별 문제는 ${bqT}문항 중 푼 수, 빈칸은 ${clT}${U} 중 채점한 수, 퀴즈는 ${qT}문항 중 푼 수입니다.`;
     const [{data:ps},{data:pr}]=await Promise.all([
       sb.from('lectio_profiles').select('user_id,display_name'),
-      sb.from('lectio_progress').select('user_id,data,updated_at').eq('guide','iliad')]);
+      sb.from('lectio_progress').select('user_id,data,updated_at').eq('guide',cur.id)]);
     const byU={};(pr||[]).forEach(r=>byU[r.user_id]=r);
-    const list=(ps||[]).map(p=>({p,r:byU[p.user_id]})).sort((a,b)=>n(b.r&&b.r.data['il-done'])-n(a.r&&a.r.data['il-done']));
+    const list=(ps||[]).map(p=>({p,r:byU[p.user_id]})).sort((a,b)=>n(b.r&&b.r.data[P+'done'])-n(a.r&&a.r.data[P+'done']));
     const rows=document.getElementById('rows');rows.innerHTML='';
     let started=0;
     list.forEach(({p,r})=>{
-      const d=(r&&r.data)||{},done=d['il-done']||{};if(r)started++;
-      const cl=d['il-cl']||{},clN=Object.values(cl).filter(x=>x&&x.checked).length;
-      const cells=Array.from({length:24},(_,i)=>`<i class="${done[i+1]?'d':''}" title="${i+1}권">${i+1}</i>`).join('');
-      rows.insertAdjacentHTML('beforeend',`<tr><td class="nm">${esc(p.display_name||'(이름 없음)')}</td><td><div class="cells">${cells}</div></td><td class="pct">${n(done)}권</td><td>${n(d['il-bq'])}</td><td>${clN}권</td><td>${n(d['il-quiz'])}/9</td><td>${n(d['il-lens'])}/6</td><td>${d['il-plan']==='full'?'전체':'핵심'}</td><td>${r?fmt(r.updated_at):'기록 없음'}</td></tr>`);
+      const d=(r&&r.data)||{},done=d[P+'done']||{};if(r)started++;
+      const cl=d[P+'cl']||{},clN=Object.values(cl).filter(x=>x&&x.checked).length;
+      const cells=B.map(b=>`<i class="${done[b.n]?'d':''}" title="${b.n}${U}">${b.n}</i>`).join('');
+      const pl=d[P+'plan'];
+      rows.insertAdjacentHTML('beforeend',`<tr><td class="nm">${esc(p.display_name||'(이름 없음)')}</td><td><div class="cells">${cells}</div></td><td class="pct">${n(done)}${U}</td><td>${n(d[P+'bq'])}/${bqT}</td><td>${clN}/${clT}</td><td>${n(d[P+'quiz'])}/${qT}</td><td>${n(d[P+'lens'])}/${lT}</td><td>${r?esc(plans[pl]||plans[(G.plans||[{}])[0].id]||''):''}</td><td>${r?fmt(r.updated_at):'기록 없음'}</td></tr>`);
     });
-    document.getElementById('sum').innerHTML=`<span>가입 <b>${list.length}</b>명</span><span>기록 있음 <b>${started}</b>명</span>`;
+    document.getElementById('sum').innerHTML=`<span>가입 <b>${list.length}</b>명</span><span>${G.title} 기록 있음 <b>${started}</b>명</span>`;
     msg.hidden=true;document.getElementById('board').hidden=false;
   }
   sb.auth.onAuthStateChange((_e,s)=>setTimeout(()=>load(s),0));

@@ -1,32 +1,38 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>고전독회 Lectio</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500&display=swap">
-<style>
-:root{--bg:#EDF0F2;--surface:#F8F9FA;--line:#CBD2D8;--fg:#1C2633;--muted:#5A6573;--bronze:#8E5F17;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root{--bg:#13181E;--surface:#1B222A;--line:#313C47;--fg:#E3E5E2;--muted:#9AA5B0;--bronze:#D6A55B;color-scheme:dark}}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:720px;margin:0 auto;padding-block:40px 64px}
-h1{font-family:"Gowun Batang",serif;font-size:clamp(2.2rem,8vw,3rem);margin:0}
-.sub{color:var(--muted);margin:.4rem 0 32px}
-.label{font-size:.78rem;letter-spacing:.08em;color:var(--muted)}
-.list{display:grid;gap:10px;margin-top:10px}
-.item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);text-decoration:none}
-a.item:hover{border-color:var(--bronze)}
-.item b{font-family:"Gowun Batang",serif;font-size:1.2rem}
-.item small{grid-column:1;color:var(--muted)}
-.item span{grid-row:1/span 2;grid-column:2;font-size:.85rem;color:var(--bronze)}
-.item.soon{opacity:.6}
-</style></head><body><div class="wrap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/lectio-site.css">
+</head><body><div class="wrap">
 <div class="label">호메로스에서 프루스트까지</div>
 <h1>고전독회 Lectio</h1>
-<p class="sub">호메로스에서 프루스트까지, 한 달에 한 권씩 서양 고전을 함께 읽는 동문 독서 모임의 읽기 가이드입니다. 회원은 카카오 로그인으로 진도를 저장할 수 있습니다. 로그인은 카카오 공식 화면에서 이루어지며 이 사이트는 비밀번호를 받지 않습니다.</p>
-<div class="label">읽기 가이드</div>
-<div class="list">
-  <a class="item" href="iliad/"><b>〈일리아스〉</b><small>호메로스 · 인물, 24권 지도, 권별 문제</small><span>열기 ›</span></a>
-  <a class="item" href="iliad/translations.html"><b>〈일리아스〉 번역본 비교</b><small>천병희 · 이준석 · 박문재 원전 번역</small><span>열기 ›</span></a>
-  <div class="item soon"><b>다음 작품</b><small>준비 중</small><span>곧</span></div>
+<p class="sub">한 달에 한 권씩 서양 고전을 함께 읽는 동문 독서 모임입니다. 회원은 카카오 로그인으로 진도를 저장할 수 있습니다. 로그인은 카카오 공식 화면에서 이루어지며 이 사이트는 비밀번호를 받지 않습니다.</p>
+<!-- 내용은 data/site.json에서 읽는다. 이번 달 작품, 다음 모임, 작품 목록, 커리큘럼은 그 파일만 고치면 된다. -->
+<div id="home"><p class="muted">불러오는 중…</p></div>
 </div>
-</div>
+<script>
+(function(){
+  const box=document.getElementById('home');
+  const label={done:'읽음',now:'이번 달',next:'다음',later:'예정'};
+  fetch('data/site.json',{cache:'no-cache'}).then(r=>r.json()).then(S=>{
+    const W=S.works||[],cur=W.find(w=>w.id===S.current),m=S.meeting||{};
+    const rows=[['날짜',[m.date,m.time].filter(Boolean).join(' ')],['장소',m.place]].filter(r=>r[1]);
+    let h='';
+    if(cur){
+      h+=`<div class="card now"><div class="label">이번 달 작품</div><h2>${cur.title}</h2><div class="by">${cur.author||''}</div>
+        <dl class="meet"><dt>다음 모임</dt><dd>${rows.length?'':(m.note||'공지 예정')}</dd>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}${rows.length&&m.note?`<dt></dt><dd class="muted">${m.note}</dd>`:''}</dl>
+        <div class="btns">${cur.guide?`<a class="btn pri" href="${cur.guide}">읽기 가이드 열기</a>`:''}${cur.materials?`<a class="btn" href="${cur.materials}">작품 자료</a>`:''}</div></div>`;
+    }
+    h+=`<div class="tabs" role="tablist"><button type="button" role="tab" data-t="works">작품 목록</button><button type="button" role="tab" data-t="seasons">커리큘럼</button></div>`;
+    h+=`<div data-p="works"><div class="list">${W.map(w=>`<a class="item" href="${w.guide}"><b>${w.title}</b><small>${w.author?w.author+' · ':''}${w.desc||''}</small><span class="go">가이드 ›</span></a>${w.materials?`<a class="item" href="${w.materials}"><b>${w.title} 자료</b><small>번역본 비교, 회원 발제, 참고 자료</small><span class="go">열기 ›</span></a>`:''}`).join('')}
+      <div class="item soon"><b>다음 작품</b><small>준비 중</small><span class="go">곧</span></div></div></div>`;
+    h+=`<div data-p="seasons">${(S.seasons||[]).map(s=>`<div class="season"><h2>${s.name}</h2><ol>${s.items.map(it=>{const w=it.work&&W.find(x=>x.id===it.work);const t=w?`<a href="${w.guide}">${it.title}</a>`:it.title;return `<li><span class="t">${t}${it.by?`<small>${it.by}</small>`:''}</span><span class="st st-${it.status}">${label[it.status]||''}</span></li>`;}).join('')}</ol></div>`).join('')}</div>`;
+    box.innerHTML=h;
+    const tabs=box.querySelectorAll('.tabs button'),panels=box.querySelectorAll('[data-p]');
+    const set=t=>{tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));panels.forEach(p=>p.hidden=p.dataset.p!==t);};
+    tabs.forEach(b=>b.addEventListener('click',()=>set(b.dataset.t)));set('works');
+  }).catch(()=>{box.innerHTML='<p class="muted">목록을 불러오지 못했습니다. 새로 고침 해 주세요.</p>';});
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>window.LECTIO_GUIDE=null;window.LECTIO_BASE='./';window.LECTIO_PAGE='home';</script>
 <script src="assets/lectio-auth.js"></script>

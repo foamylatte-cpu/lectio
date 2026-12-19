@@ -1,0 +1,49 @@
+/* 고전독회 Lectio — 첫 화면·자료 페이지 공통 스타일 */
+:root{--bg:#EDF0F2;--surface:#F8F9FA;--line:#CBD2D8;--fg:#1C2633;--muted:#5A6573;--bronze:#8E5F17;--bronze-soft:#EBDDC4;--wine:#7A2636;--wine-soft:#F0DADF;--sea:#2F5670;--sea-soft:#D9E5EC;--ok:#2E6B45;--ok-soft:#DCEBE1;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#13181E;--surface:#1B222A;--line:#313C47;--fg:#E3E5E2;--muted:#9AA5B0;--bronze:#D6A55B;--bronze-soft:#3A2F1F;--wine:#D88896;--wine-soft:#3B2228;--sea:#8FB6CF;--sea-soft:#1F3140;--ok:#86C59D;--ok-soft:#1E3427;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 48px}
+h1,h2{font-family:"Gowun Batang",serif;margin:0;line-height:1.35}
+h1{font-size:clamp(2rem,8vw,2.8rem);margin-top:18px}
+h2{font-size:1.25rem}
+a{color:var(--sea)}
+:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+.label{font-size:.78rem;letter-spacing:.08em;color:var(--muted);font-weight:500}
+.sub{color:var(--muted);margin:.4rem 0 20px;font-size:.95rem}
+.muted{color:var(--muted)}
+.card{border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:16px}
+.now{border-color:var(--bronze)}
+.now h2{font-size:1.6rem;margin:2px 0 0}
+.now .by{color:var(--muted);font-size:.9rem}
+.meet{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:.93rem}
+.meet dt{color:var(--muted)}
+.meet dd{margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{font:inherit;font-size:.9rem;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--bronze)}
+.btn.pri{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:28px 0 14px}
+.tabs button{font:inherit;font-size:.95rem;padding:8px 12px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--bronze);font-weight:600}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);text-decoration:none}
+a.item:hover{border-color:var(--bronze)}
+.item b{font-family:"Gowun Batang",serif;font-size:1.12rem}
+.item small{grid-column:1;color:var(--muted);font-size:.88rem;line-height:1.5}
+.item span.go{grid-row:1/span 2;grid-column:2;font-size:.85rem;color:var(--bronze);white-space:nowrap}
+.item.soon{opacity:.6}
+.season{margin-bottom:18px}
+.season h2{font-size:1.05rem;color:var(--bronze);margin-bottom:6px}
+.season ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.season li{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.season li .t{min-width:0}
+.season li .t small{color:var(--muted);margin-left:6px;font-size:.85rem}
+.st{flex:none;font-size:.75rem;padding:1px 9px;border-radius:999px;align-self:center;white-space:nowrap}
+.st-done{color:var(--muted);border:1px solid var(--line)}
+.st-now{background:var(--bronze-soft);color:var(--bronze);font-weight:600}
+.st-next{background:var(--sea-soft);color:var(--sea)}
+.st-later{color:var(--muted)}
+.empty{color:var(--muted);font-size:.93rem;padding:14px;border:1px dashed var(--line);border-radius:6px}
+.note{color:var(--muted);font-size:.85rem;margin-top:24px}

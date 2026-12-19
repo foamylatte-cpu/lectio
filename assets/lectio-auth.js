@@ -1,10 +1,13 @@
 /* 고전독회 Lectio — 카카오 로그인과 기록 동기화
-   window.LECTIO_GUIDE: 가이드 이름(예: 'iliad'), window.LECTIO_KEYS: 저장할 localStorage 키 목록 */
+   window.LECTIO_GUIDE: 가이드 이름(예: 'iliad'), window.LECTIO_PREFIX: 그 가이드의 localStorage 키 앞머리(예: 'il-')
+   window.LECTIO_KEYS: 저장할 키 목록(생략하면 앞머리 + 가이드 엔진의 표준 키) */
 (function () {
   const SUPABASE_URL = 'https://schnpycasryainszfsme.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_NFujdEUW_W54hTGs0PV9aA_r1FuMD95';
   const GUIDE = window.LECTIO_GUIDE;
-  const KEYS = window.LECTIO_KEYS || [];
+  const PFX = window.LECTIO_PREFIX || 'il-';
+  const KEYS = window.LECTIO_KEYS || (GUIDE ? ['plan', 'done', 'lens', 'quiz', 'bq', 'bqd', 'cl', 'sel'].map(k => PFX + k) : []);
+  const UPD = PFX + 'updated', SEL = PFX + 'sel';
   if (!window.supabase) return;
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   window.lectioSB = sb;
@@ -76,7 +79,7 @@
   }
 
   /* ---------- sync ---------- */
-  function localSnapshot() { const d = {}; KEYS.forEach(k => { d[k] = ls.get(k); }); d['il-updated'] = ls.get('il-updated') || 0; return d; }
+  function localSnapshot() { const d = {}; KEYS.forEach(k => { d[k] = ls.get(k); }); d[UPD] = ls.get(UPD) || 0; return d; }
   let timer = null, pulling = false;
   async function push() {
     if (!user || !GUIDE || pulling) return;
@@ -86,7 +89,7 @@
     if (error) { clearTimeout(timer); timer = setTimeout(push, 15000); }
   }
   function schedule() { clearTimeout(timer); timer = setTimeout(push, 1500); }
-  window.addEventListener('lectio:change', e => { if (e.detail !== 'il-sel') schedule(); });
+  window.addEventListener('lectio:change', e => { if (e.detail !== SEL) schedule(); });
 
   async function reconcile() {
     if (!GUIDE) return;
@@ -94,11 +97,11 @@
     const { data, error } = await sb.from('lectio_progress').select('data').eq('user_id', user.id).eq('guide', GUIDE).maybeSingle();
     pulling = false;
     if (error) { syncState = 'err'; render(); return; }
-    const localT = ls.get('il-updated') || 0;
-    const remoteT = (data && data.data && data.data['il-updated']) || 0;
+    const localT = ls.get(UPD) || 0;
+    const remoteT = (data && data.data && data.data[UPD]) || 0;
     if (data && remoteT > localT) {
       KEYS.forEach(k => { const v = data.data[k]; if (v === null || v === undefined) { try { localStorage.removeItem(k); } catch (e) {} } else ls.set(k, v); });
-      ls.set('il-updated', remoteT);
+      ls.set(UPD, remoteT);
       try { sessionStorage.setItem('lx-pulled', '1'); } catch (e) {}
       location.reload();
       return;

@@ -1,0 +1,43 @@
+{
+ "current": "iliad",
+ "meeting": {
+  "date": "",
+  "time": "",
+  "place": "",
+  "note": "날짜와 장소는 밴드 공지를 확인해 주세요."
+ },
+ "works": [
+  {
+   "id": "iliad",
+   "title": "〈일리아스〉",
+   "author": "호메로스",
+   "desc": "인물, 24권 지도, 권별 문제",
+   "guide": "iliad/",
+   "materials": "iliad/materials.html",
+   "prefix": "il-",
+   "data": "iliad/guide.json"
+  }
+ ],
+ "seasons": [
+  {
+   "name": "시즌 1",
+   "items": [
+    { "title": "〈오뒷세이아〉", "by": "호메로스", "status": "done" },
+    { "title": "〈신들의 계보〉", "by": "헤시오도스", "status": "done" },
+    { "title": "〈일리아스〉", "by": "호메로스", "status": "now", "work": "iliad" },
+    { "title": "그리스 비극", "by": "", "status": "next" }
+   ]
+  },
+  {
+   "name": "시즌 2",
+   "items": [
+    { "title": "플라톤", "by": "", "status": "later" },
+    { "title": "헤로도토스", "by": "", "status": "later" },
+    { "title": "오비디우스", "by": "", "status": "later" },
+    { "title": "베르길리우스", "by": "", "status": "later" },
+    { "title": "마르쿠스 아우렐리우스", "by": "", "status": "later" },
+    { "title": "아우구스티누스", "by": "", "status": "later" }
+   ]
+  }
+ ]
+}
