@@ -1,6 +1,6 @@
 # 고전독회 Lectio
 
-읽기 가이드 사이트. GitHub Pages로 배포.
+호메로스에서 프루스트까지 서양 고전을 함께 읽는 독서 모임의 읽기 가이드 사이트.
 
-- `index.html` 첫 화면
-- `iliad/` 〈일리아스〉 읽기 가이드
+- 사이트: https://foamylatte-cpu.github.io/lectio/
+- 작업 안내: `CLAUDE.md`, 경위: `docs/HANDOFF.md`, 계획: `docs/ROADMAP.md`
