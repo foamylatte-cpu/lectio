@@ -31,7 +31,7 @@
 - `books`: 단위마다 {n 번호, t 제목, g 한 줄 내용, modes {plan id: slow·fast·sup·opt·skip}, note 읽는 범위, bridge 건너뛸 때 요약, lineNote 행 번호 안내 표시, pts 읽기 전 카드, qs 읽은 후 문제, cloze 빈칸 줄거리, rep {k, t} 반복 장면 카드}
 - `qs` 문제: 객관식 {t:'mc', q, o, a, e}, 단답 {t:'short', q, a:[인정할 답], e}, 서술 {t:'essay', q, a 예시 답}
 - `cloze`: 빈칸은 `[[정답]]` 또는 `[[정답|인정할 다른 답]]`.
-- `materials`: {translations {href, title, text}, presentations [{title, by, date, href}], links [{title, desc, href}]}. 발제 파일은 작품 폴더 아래 `files/`에 둔다.
+- `materials`: {translations {href, title, text}, presentations [{title, by, date, href}], links [{title, desc, href}]}. 발제 파일은 작품 폴더 아래 `files/`에 두고 href를 `files/파일이름`으로 쓴다. 올리는 규칙은 `CLAUDE.md`의 '발제 파일 올리기'.
 - 읽기 방식 slow·sup·fast인 단위만 진행률에 들어간다.
 
 ## 확인
