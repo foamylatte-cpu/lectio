@@ -38,7 +38,7 @@
 
   function render() {
     if (!user) {
-      bar.innerHTML = `${home}<div class="lx-right"><span>로그인하면 기록이 계정에 저장됩니다</span><button class="lx-btn lx-kakao" type="button" id="lxLogin">카카오로 로그인</button></div>`;
+      bar.innerHTML = `${home}<div class="lx-right"><span>로그인하면 기록이 계정에 저장됩니다 · 카카오 공식 로그인 화면으로 이동하며, 비밀번호는 이 사이트에 전달되지 않습니다</span><button class="lx-btn lx-kakao" type="button" id="lxLogin">카카오로 로그인</button></div>`;
       bar.querySelector('#lxLogin').onclick = login;
       return;
     }
